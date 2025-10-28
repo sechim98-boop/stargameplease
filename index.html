@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>별똥별 잡기 게임 🌟</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at bottom, #001, #000);
+    font-family: 'Press Start 2P', cursive;
+    color: white;
+    text-align: center;
+  }
+
+  h1 {
+    margin-top: 20px;
+    font-size: 16px;
+    text-shadow: 0 0 4px #fff;
+  }
+
+  #gameArea {
+    position: relative;
+    width: 100vw;
+    height: 80vh;
+    overflow: hidden;
+    border-top: 2px solid #fff2;
+  }
+
+  .star {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: yellow;
+    border-radius: 50%;
+    box-shadow: 0 0 6px 2px #fffd80;
+    image-rendering: pixelated;
+    cursor: pointer;
+  }
+
+  #scoreBoard {
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  #wish {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+    color: #ffeb7a;
+    text-shadow: 0 0 6px #fff;
+    display: none;
+    animation: fade 1s ease;
+  }
+
+  @keyframes fade {
+    0% {opacity: 1; transform: translate(-50%, -50%) scale(1);}
+    100% {opacity: 0; transform: translate(-50%, -50%) scale(1.5);}
+  }
+
+  #timer {
+    font-size: 14px;
+    margin-top: 6px;
+  }
+
+  #gameOver {
+    display: none;
+    font-size: 16px;
+    color: #fff;
+    text-shadow: 0 0 6px #fffd80;
+    margin-top: 10px;
+  }
+
+  button {
+    background: #ffeb7a;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  button:hover {
+    background: #fff1a3;
+  }
+
+  /* 픽셀 느낌 폰트 (대체) */
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+</style>
+</head>
+<body>
+  <h1>🌟 별똥별 잡기 게임 🌟</h1>
+  <div id="scoreBoard">점수: <span id="score">0</span></div>
+  <div id="timer">남은 시간: <span id="time">20</span>s</div>
+  <div id="gameArea"></div>
+  <div id="wish">Make a wish!</div>
+  <div id="gameOver">🎉 게임 종료! 당신의 소원은 이뤄질 거예요 🌠</div>
+  <button id="restart">다시 하기</button>
+
+<script>
+  const gameArea = document.getElementById('gameArea');
+  const scoreEl = document.getElementById('score');
+  const timeEl = document.getElementById('time');
+  const wishEl = document.getElementById('wish');
+  const gameOverEl = document.getElementById('gameOver');
+  const restartBtn = document.getElementById('restart');
+
+  let score = 0;
+  let timeLeft = 20;
+  let gameActive = false;
+  let starInterval, timerInterval;
+
+  function createStar() {
+    if (!gameActive) return;
+    const star = document.createElement('div');
+    star.classList.add('star');
+    const x = Math.random() * (window.innerWidth - 20);
+    star.style.left = `${x}px`;
+    star.style.top = `-20px`;
+    gameArea.appendChild(star);
+
+    let fall = setInterval(() => {
+      let top = parseFloat(star.style.top);
+      star.style.top = top + 5 + 'px';
+      if (top > window.innerHeight) {
+        star.remove();
+        clearInterval(fall);
+      }
+    }, 30);
+
+    star.addEventListener('click', () => {
+      score++;
+      scoreEl.textContent = score;
+      star.remove();
+      clearInterval(fall);
+      showWish();
+    });
+  }
+
+  function showWish() {
+    wishEl.style.display = 'block';
+    wishEl.style.animation = 'none';
+    wishEl.offsetHeight; // reflow
+    wishEl.style.animation = 'fade 1s ease';
+    setTimeout(() => wishEl.style.display = 'none', 1000);
+  }
+
+  function startGame() {
+    gameActive = true;
+    score = 0;
+    timeLeft = 20;
+    scoreEl.textContent = score;
+    timeEl.textContent = timeLeft;
+    gameOverEl.style.display = 'none';
+    gameArea.innerHTML = '';
+
+    starInterval = setInterval(createStar, 600);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      timeEl.textContent = timeLeft;
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+  }
+
+  function endGame() {
+    gameActive = false;
+    clearInterval(starInterval);
+    clearInterval(timerInterval);
+    gameOverEl.style.display = 'block';
+  }
+
+  restartBtn.addEventListener('click', startGame);
+
+  // 첫 시작
+  startGame();
+</script>
+</body>
+</html>
